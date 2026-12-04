@@ -1,22 +1,34 @@
-import json
-from webtest import TestApp as Client
-import pytest
+from __future__ import annotations
 
-from more.pony import PonyApp
+import json
+from typing import TYPE_CHECKING, Any
+
+import pytest
 from pony.orm import (
     Database,
-    PrimaryKey,
-    Optional,
-    sql_debug,
-    db_session,
     ObjectNotFound,
+    Optional,
+    PrimaryKey,
+    db_session,
+    sql_debug,
 )
+from webtest import TestApp as Client
+
+from more.pony import PonyApp
+
+if TYPE_CHECKING:
+    from morepath import Request
 
 
-def test_query_document():
+def test_query_document() -> None:
     db = Database()
 
-    class Document(db.Entity):
+    if TYPE_CHECKING:
+        from pony.orm.core import Entity
+    else:
+        Entity = db.Entity
+
+    class Document(Entity):
         _table_ = "document"
 
         id = PrimaryKey(int, auto=True)
@@ -34,11 +46,11 @@ def test_query_document():
         pass
 
     @App.path(model=Document, path="documents/{id}")
-    def get_document(request, id=0):
+    def get_document(request: Request[App], id: int = 0) -> Document:
         return Document[id]
 
     @App.json(model=Document)
-    def document_default(self, request):
+    def document_default(self: Document, request: Request) -> dict[str, Any]:
         return {
             "id": self.id,
             "title": self.title,
@@ -58,17 +70,22 @@ def test_query_document():
     }
 
 
-def test_update_document():
-    db = Database()
+def test_update_document() -> None:
+    db: Database = Database()
 
-    class Document(db.Entity):
+    if TYPE_CHECKING:
+        from pony.orm.core import Entity
+    else:
+        Entity = db.Entity
+
+    class Document(Entity):
         _table_ = "document"
 
         id = PrimaryKey(int, auto=True)
         title = Optional(str)
         content = Optional(str)
 
-        def update(self, payload={}):
+        def update(self: Document, payload: dict[str, Any] = {}) -> None:
             self.set(**payload)
 
     db.bind(provider="sqlite", filename=":memory:")
@@ -82,11 +99,11 @@ def test_update_document():
         pass
 
     @App.path(model=Document, path="documents/{id}")
-    def get_document(request, id=0):
+    def get_document(request: Request, id: int = 0) -> Document:
         return Document[id]
 
     @App.json(model=Document)
-    def document_default(self, request):
+    def document_default(self: Document, request: Request[App]) -> dict[str, Any]:
         return {
             "id": self.id,
             "title": self.title,
@@ -95,7 +112,7 @@ def test_update_document():
         }
 
     @App.json(model=Document, request_method="PUT")
-    def document_update(self, request):
+    def document_update(self: Document, request: Request[App]) -> None:
         self.update(request.json)
 
     c = Client(App())
@@ -112,17 +129,22 @@ def test_update_document():
     }
 
 
-def test_delete_document():
-    db = Database()
+def test_delete_document() -> None:
+    db: Database = Database()
 
-    class Document(db.Entity):
+    if TYPE_CHECKING:
+        from pony.orm.core import Entity
+    else:
+        Entity = db.Entity
+
+    class Document(Entity):
         _table_ = "document"
 
         id = PrimaryKey(int, auto=True)
         title = Optional(str)
         content = Optional(str)
 
-        def remove(self):
+        def remove(self) -> None:
             self.delete()
 
     db.bind(provider="sqlite", filename=":memory:")
@@ -136,15 +158,15 @@ def test_delete_document():
         pass
 
     @App.path(model=Document, path="documents/{id}")
-    def get_document(request, id=0):
+    def get_document(request: Request, id: int = 0) -> Document:
         return Document[id]
 
     @App.json(model=Document)
-    def document_default(self, request):
+    def document_default(self: Document, request: Request) -> dict[str, Any]:
         return {"id": self.id}
 
     @App.json(model=Document, request_method="DELETE")
-    def document_remove(self, request):
+    def document_remove(self: Document, request: Request) -> None:
         self.remove()
 
     c = Client(App())

@@ -1,5 +1,12 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import morepath
 from pony.orm import TransactionError, db_session
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class App(morepath.App):
@@ -7,7 +14,7 @@ class App(morepath.App):
 
 
 @App.setting_section(section="pony")
-def get_pony_settings():
+def get_pony_settings() -> dict[str, int | bool | list[type[TransactionError]]]:
     return {
         "allowed_exceptions": [],
         "immediate": False,
@@ -19,7 +26,10 @@ def get_pony_settings():
 
 
 @App.tween_factory(over=morepath.EXCVIEW)
-def pony_tween_factory(app, handler):
+def pony_tween_factory(
+    app: App,
+    handler: Callable[[morepath.Request], morepath.Response],
+) -> Callable[[morepath.Request], morepath.Response]:
     @db_session(
         allowed_exceptions=app.settings.pony.allowed_exceptions,
         immediate=app.settings.pony.immediate,
@@ -28,7 +38,7 @@ def pony_tween_factory(app, handler):
         serializable=app.settings.pony.serializable,
         strict=app.settings.pony.strict,
     )
-    def pony_tween(request):
+    def pony_tween(request: morepath.Request) -> morepath.Response:
         return handler(request)
 
     return pony_tween

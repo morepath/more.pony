@@ -228,6 +228,60 @@ Detail about the database configuration you find
 in the `PonyOrm documentation`_.
 
 
+Typing
+------
+
+``more.pony`` includes type stubs for Pony, so type checkers can provide type
+information when using the upstream ``pony`` package. No separate stubs package
+needs to be installed.
+
+When using mypy, declare the entity base class through ``TYPE_CHECKING``.
+This workaround is not needed when checking with pyright / pylance alone:
+
+.. code-block:: python
+
+  from typing import TYPE_CHECKING
+
+  from pony.orm import Database, Required
+
+  db = Database()
+
+  if TYPE_CHECKING:
+      from pony.orm.core import Entity
+  else:
+      Entity = db.Entity
+
+  class Person(Entity):
+      name = Required(str)
+
+If a relationship target is given as a string, annotate the attribute with its
+entity type as well. With postponed annotations, forward references can be
+used for entities declared later:
+
+.. code-block:: python
+
+  from __future__ import annotations
+
+  from typing import TYPE_CHECKING
+
+  from pony.orm import Database, Required, Set
+
+  db = Database()
+
+  if TYPE_CHECKING:
+      from pony.orm.core import Entity
+  else:
+      Entity = db.Entity
+
+  class Person(Entity):
+      name = Required(str)
+      pets: Set[Pet] = Set('Pet')
+
+  class Pet(Entity):
+      name = Required(str)
+      owner: Required[Person] = Required('Person')
+
+
 Side effects
 ------------
 

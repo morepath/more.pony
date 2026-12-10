@@ -4,6 +4,8 @@ CHANGES
 1.0.0 (unreleased)
 ------------------
 
+- Document typing specifics.
+
 - Bundle ``pony-stubs`` stub-only package to get PonyORM type annotations.
   This package will be removed, when PonyOrm gets its own type annotations.
   The stubs are checked with mypy.stubtest during the CI workflow.

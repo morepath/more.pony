@@ -1,0 +1,88 @@
+# mypy.stubtest allowlist for pony-stubs, checked against upstream pony.
+# Each entry is a regular expression, see ``python -m mypy.stubtest --help``.
+# Run it with ``python tools/check.py``.
+
+# Names that exist only for type checkers (type aliases, TypeVars, protocols,
+# ``if TYPE_CHECKING:`` members such as ``__getattr__``) or that were added to the
+# runtime by the type_annotations branch and are missing in upstream pony.
+pony\.orm\.asttranslation\.unaryop_src
+pony\.orm\.core\.Adapter
+pony\.orm\.core\.AdapterResult
+pony\.orm\.core\.AdapterValue
+pony\.orm\.core\.AttrOffsets
+pony\.orm\.core\.AttrValue
+pony\.orm\.core\.CachedSqlSimple
+pony\.orm\.core\.CodeKey
+pony\.orm\.core\.Comparable
+pony\.orm\.core\.ConstType
+pony\.orm\.core\.Constant
+pony\.orm\.core\.Database\._Entity
+pony\.orm\.core\.Database\.__getattr__
+pony\.orm\.core\.DbConnection
+pony\.orm\.core\.DbCursor
+pony\.orm\.core\.DbRow
+pony\.orm\.core\.Entity\.__getattr__
+pony\.orm\.core\.Entity\.__setattr__
+pony\.orm\.core\.ExprType
+pony\.orm\.core\.Numeric
+pony\.orm\.core\.OptAttrValue
+pony\.orm\.core\.ParamKey
+pony\.orm\.core\.PyType
+pony\.orm\.core\.QueryKey
+pony\.orm\.core\.QueryVars
+pony\.orm\.core\.SetInstance\.__getattr__
+pony\.orm\.core\.SingleAttrValue
+pony\.orm\.core\.TableName
+pony\.orm\.core\.VarKey
+pony\.orm\.core\.VarType
+pony\.orm\.core\.VarTypes
+pony\.orm\.dbapiprovider\.Converter\.sql_type
+pony\.orm\.decompiling\.unpack_targets
+pony\.orm\.sqlbuilding\.SqlAst
+pony\.orm\.sqltranslation\.FuncMonad\.call
+pony\.orm\.sqltranslation\.JsonMixin\.getsql
+pony\.orm\.sqltranslation\.Monad\.getsql
+pony\.orm\.sqltranslation\.MonadMixin\.getsql
+pony\.py23compat\.Comparable
+
+# Optional database drivers are not installed, so stubtest cannot import these.
+pony\.orm\.dbproviders\.cockroach
+pony\.orm\.dbproviders\.mysql
+pony\.orm\.dbproviders\.oracle
+pony\.orm\.dbproviders\.postgres
+
+# Functions created by the ``decorator`` helper and callables stored in class
+# attributes: the stub uses the resulting ``Callable`` type, the runtime has the
+# wrapper's signature.
+pony\.orm\.core\.db_decorator
+pony\.orm\.dbapiprovider\.wrap_dbapi_exceptions
+pony\.utils\.utils\.cut_traceback
+pony\.orm\.sqlbuilding\.SQLBuilder\.[A-Z_]+
+pony\.orm\.dbproviders\.sqlite\.SQLiteTranslator\.StringMixin_(LOWER|UPPER)
+
+# Overloaded functions: the stub declares the overloads, the runtime implements
+# them with one signature.
+pony\.orm\.core\.Database\._exec_sql
+pony\.orm\.core\.get_globals_and_locals
+pony\.orm\.dbapiprovider\.Converter\.sql2py
+pony\.orm\.dbapiprovider\.UuidConverter\.sql2py
+pony\.orm\.dbproviders\.sqlite\.SQLiteBuilder\.JSON_VALUE
+pony.orm.ormtypes.RawSQL.__(gt|lt)__
+pony.orm.sqltranslation.(AttrSetMonad|QuerySetMonad).len
+pony\.orm\.sqltranslation\.Monad\.contains
+
+# Parameter names that differ from upstream (``meta`` -> ``mcs`` etc.).
+pony\.orm\.core\.EntityMeta\.__new__
+pony.orm.sqltranslation.(FuncMonadMeta|MonadMeta).__new__
+pony\.orm\.dbapiprovider\.JsonConverter\.JsonEncoder\.default
+pony\.orm\.dbproviders\.sqlite\.SQLiteProvider\.inspect_connection
+pony\.orm\.sqltranslation\.AttrSetMonad\.getattr
+
+# Signatures changed by the runtime commits of the type_annotations branch
+# (internal methods that gained a parameter). They need the branch's runtime.
+pony\.orm\.core\.Collection\.__set__
+pony\.orm\.core\.Collection\.load
+pony\.orm\.core\.Discriminator\.__set__
+pony\.orm\.core\.Discriminator\.db_set
+pony\.orm\.dbproviders\.sqlite\.SQLiteProvider\.fk_exists
+pony.orm.sqltranslation.(DescMonad|JsonItemMonad|QuerySetMonad).getsql

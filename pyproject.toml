@@ -30,7 +30,7 @@ classifiers = [
 requires-python = ">= 3.11"
 dependencies = [
     "morepath >= 1.0.0",
-    "pony @ git+https://github.com/henri-hulski/pony.git@type_annotations",
+    "pony >= 0.7.20",
 ]
 
 [project.urls]
@@ -45,6 +45,7 @@ coverage = ["pytest-cov"]
 lint = ["ruff"]
 mypy = ["mypy", "pytest", "types-WebTest >= 3"]
 pyright = ["pyright", "pytest", "WebTest >= 3.0.1", "types-WebTest >= 3"]
+stubtest = ["mypy"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -73,13 +74,16 @@ source = ["src"]
 show_missing = true
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "TC", "UP", "RUF"]
+select = ["E", "F", "W", "I", "TC", "UP", "RUF", "PYI"]
 ignore = ["E501"]
 future-annotations = true
 
 [tool.ruff.lint.isort]
 extra-standard-library = ["typing_extensions"]
-known-first-party = ["morepath"]
+known-first-party = ["morepath", "pony"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.pyi" = ["F403"]
 
 [tool.mypy]
 python_version = "3.11"
@@ -90,6 +94,20 @@ explicit_package_bases = true
 warn_unreachable = true
 warn_unused_configs = true
 warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["pony.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_any_generics = false
+disable_error_code = [
+    "misc",
+    "override",
+]
+
+[[tool.mypy.overrides]]
+module = ["MySQLdb.*", "pymysql.*", "psycopg2.*", "psycopg2cffi.*", "cx_Oracle.*"]
+ignore_missing_imports = true
 
 [tool.pyright]
 pythonVersion = "3.11"
@@ -108,6 +126,7 @@ env_list = [
     "lint",
     "mypy",
     "pyright",
+    "stubtest",
 ]
 skip_missing_interpreters = true
 
@@ -115,7 +134,7 @@ skip_missing_interpreters = true
 "3.11" = ["py311"]
 "3.12" = ["py312"]
 "3.13" = ["py313"]
-"3.14" = ["py314", "coverage", "lint", "mypy", "pyright"]
+"3.14" = ["py314", "coverage", "lint", "mypy", "pyright", "stubtest"]
 "pypy-3.12" = ["pypy3"]
 
 [tool.tox.env_run_base]
@@ -156,6 +175,22 @@ commands = [
     ["pyright", "--pythonversion", "3.12"],
     ["pyright", "--pythonversion", "3.13"],
     ["pyright", "--pythonversion", "3.14"],
+]
+
+[tool.tox.env.stubtest]
+base_python = ["python3.14"]
+extras = ["stubtest"]
+set_env = {MYPYPATH = "{tox_root}/src"}
+commands = [
+    [
+        "stubtest",
+        "pony",
+        "--ignore-missing-stub",
+        "--mypy-config-file",
+        "stubtest/mypy.ini",
+        "--allowlist",
+        "stubtest/allowlist.txt",
+    ],
 ]
 
 [tool.zest-releaser]

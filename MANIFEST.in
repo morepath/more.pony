@@ -1,2 +1,3 @@
 include *.rst *.txt
 exclude .githooks/pre-commit
+recursive-include stubtest *.txt *.ini

@@ -4,6 +4,9 @@ import json
 from typing import TYPE_CHECKING, Any
 
 import pytest
+from webtest import TestApp as Client
+
+from more.pony import PonyApp
 from pony.orm import (
     Database,
     ObjectNotFound,
@@ -12,9 +15,6 @@ from pony.orm import (
     db_session,
     sql_debug,
 )
-from webtest import TestApp as Client
-
-from more.pony import PonyApp
 
 if TYPE_CHECKING:
     from morepath import Request

@@ -4,13 +4,9 @@ CHANGES
 1.0.0 (unreleased)
 ------------------
 
-- Switch temporarily the ``pony`` dependency to my `PonyORM GitHub fork`_
-  for type annotations and pyright / mypy support.
-  After the upstream PonyORM project has merged the `type annotations PR`_,
-  we will switch back to the original PonyORM project.
-
-  .. _PonyORM GitHub fork: https://github.com/henri-hulski/pony/tree/type_annotations
-  .. _type annotations PR: https://github.com/ponyorm/pony/pull/766
+- Bundle ``pony-stubs`` stub-only package to get PonyORM type annotations.
+  This package will be removed, when PonyOrm gets its own type annotations.
+  The stubs are checked with mypy.stubtest during the CI workflow.
 
 - Add type annotations and integrate ``mypy`` and ``pyright``.
 

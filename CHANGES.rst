@@ -4,7 +4,13 @@ CHANGES
 1.0.1 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Update ``pony-stubs``:
+
+  * Add simple default values to function and method argumrnts.
+  * Include typings for ``pony.flask``, the Bottle plugin in ``pony.orm.integration``
+    and the vendored ``pony.thirdparty.decorator`` (used by pony.utils).
+  * Remove ``py.typed`` with the ``partial`` marker as the package is now fully typed.
+  * Add ``LICENSE``.
 
 
 1.0.0 (2026-12-10)

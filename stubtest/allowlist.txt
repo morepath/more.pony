@@ -59,6 +59,7 @@ pony\.orm\.dbapiprovider\.wrap_dbapi_exceptions
 pony\.utils\.utils\.cut_traceback
 pony\.orm\.sqlbuilding\.SQLBuilder\.[A-Z_]+
 pony\.orm\.dbproviders\.sqlite\.SQLiteTranslator\.StringMixin_(LOWER|UPPER)
+pony\.thirdparty\.decorator\.contextmanager
 
 # Overloaded functions: the stub declares the overloads, the runtime implements
 # them with one signature.

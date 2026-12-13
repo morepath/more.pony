@@ -13,11 +13,11 @@ class Bag:
     def config(
         self,
         entity,
-        only=...,
-        exclude=...,
-        with_collections=...,
-        with_lazy=...,
-        related_objects=...,
+        only=None,
+        exclude=None,
+        with_collections=True,
+        with_lazy=False,
+        related_objects=True,
     ): ...
     @cut_traceback
     def put(self, x): ...
@@ -25,7 +25,7 @@ class Bag:
     def _reduce_composite_pk(self, pk): ...
     @cut_traceback
     def to_dict(self) -> defaultdict[str, dict[Any, dict[str, Any]]]: ...
-    def _process_object(self, obj: Entity, process_related: bool = ...) -> None: ...
+    def _process_object(self, obj: Entity, process_related: bool = True) -> None: ...
     @cut_traceback
     def to_json(self): ...
     entity_configs: dict[EntityMeta, tuple[tuple[Attribute, ...], bool]]

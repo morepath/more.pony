@@ -33,7 +33,7 @@ class PGSQLBuilder(SQLBuilder):
         table_name: str,
         columns: Iterable[str | Iterable],
         values: Iterable[Sequence[str | tuple[int, None, None] | Converter]],
-        returning: str | None = ...,
+        returning: str | None = None,
     ) -> SqlAst: ...
     def TO_INT(self, expr): ...
     def TO_STR(self, expr): ...
@@ -83,7 +83,7 @@ class PGSQLBuilder(SQLBuilder):
         self,
         distinct: bool | None,
         expr: Sequence[str],
-        sep: Sequence[str] | None = ...,
+        sep: Sequence[str] | None = None,
     ) -> tuple[
         tuple[tuple[str, Any, str], str] | tuple[tuple[str, Any, str], str, Any], str
     ]: ...
@@ -142,28 +142,28 @@ class PGProvider(DBAPIProvider):
         self,
         cursor: DbCursor,
         sql: str,
-        arguments: Any | None = ...,
-        returning_id: bool = ...,
+        arguments: Any | None = None,
+        returning_id: bool = False,
     ) -> int | None: ...
     def table_exists(
         self,
         connection: DbConnection,
         table_name: TableName,
-        case_sensitive: bool = ...,
+        case_sensitive: bool = True,
     ) -> str | None: ...
     def index_exists(
         self,
         connection: DbConnection,
         table_name: TableName,
         index_name: str,
-        case_sensitive: bool = ...,
+        case_sensitive: bool = True,
     ) -> str | None: ...
     def fk_exists(
         self,
         connection: DbConnection,
         table_name: TableName,
         fk_name: str,
-        case_sensitive: bool = ...,
+        case_sensitive: bool = True,
     ) -> str | None: ...
     def drop_table(self, connection: DbConnection, table_name: TableName) -> None: ...
 

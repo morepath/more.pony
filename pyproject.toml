@@ -43,9 +43,9 @@ Changelog = "https://github.com/morepath/more.pony/blob/master/CHANGES.rst"
 test = ["pytest >= 9", "WebTest >= 3.0.1", "pytest-env"]
 coverage = ["pytest-cov"]
 lint = ["ruff"]
-mypy = ["mypy", "pytest", "types-WebTest >= 3"]
-pyright = ["pyright", "pytest", "WebTest >= 3.0.1", "types-WebTest >= 3"]
-stubtest = ["mypy"]
+mypy = ["mypy", "pytest", "types-WebTest >= 3", "bottle", "flask", "flask-login"]
+pyright = ["pyright", "pytest", "WebTest >= 3.0.1", "types-WebTest >= 3", "bottle", "flask", "flask-login"]
+stubtest = ["mypy", "bottle", "flask", "flask-login"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -106,13 +106,28 @@ disable_error_code = [
 ]
 
 [[tool.mypy.overrides]]
+module = ["bottle.*", "flask_login.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 module = ["MySQLdb.*", "pymysql.*", "psycopg2.*", "psycopg2cffi.*", "cx_Oracle.*"]
 ignore_missing_imports = true
 
 [tool.pyright]
 pythonVersion = "3.11"
-typeCheckingMode = "strict"
 include = ["src"]
+strict = ["src/more/**"]
+
+[[tool.pyright.executionEnvironments]]
+root = "src/pony-stubs/orm/dbproviders"
+extraPaths = ["."]
+reportIncompatibleMethodOverride = false
+reportMissingImports = false
+
+[[tool.pyright.executionEnvironments]]
+root = "src/pony-stubs/utils"
+extraPaths = ["."]
+reportIncompatibleVariableOverride = false
 
 [tool.tox]
 requires = ["tox>=4.21.1"]

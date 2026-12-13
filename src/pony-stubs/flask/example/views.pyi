@@ -1,0 +1,13 @@
+from flask_login import login_required
+
+from pony.flask.example.app import app
+
+@app.route("/")
+def index(): ...
+@app.route("/login", methods=["GET", "POST"])
+def login(): ...
+@app.route("/reg", methods=["GET", "POST"])
+def reg(): ...
+@app.route("/logout")
+@login_required
+def logout(): ...

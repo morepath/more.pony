@@ -71,7 +71,7 @@ class SQLiteBuilder(SQLBuilder):
         table_name: str,
         columns: Iterable[str | Iterable],
         values: Iterable[Sequence[str | tuple[int, None, None] | Converter]],
-        returning: str | None = ...,
+        returning: str | None = None,
     ) -> SqlAst: ...
     def STRING_SLICE(
         self,
@@ -147,7 +147,7 @@ class SQLiteBuilder(SQLBuilder):
         self,
         expr: Sequence[str],
         path: Sequence[Sequence[str | int | ParamKey | Converter]],
-        type: type[OptAttrValue] | None = ...,
+        type: type[OptAttrValue] | None = None,
     ) -> (
         tuple[str, str, list[str], str, Value | Param, str]
         | tuple[str, tuple[str, str, list[str], str, Value | Param, str], str, str, str]
@@ -235,10 +235,10 @@ class SQLiteArrayConverter(dbapiprovider.ArrayConverter):
     array_types: ClassVar[dict[type[str | float], tuple[str, type[Converter]]]]
 
     def dbval2val(
-        self, dbval: OptAttrValue | Entity, obj: Entity | None = ...
+        self, dbval: OptAttrValue | Entity, obj: Entity | None = None
     ) -> TrackedArray | list[str | int | float] | None: ...
     def val2dbval(
-        self, val: TrackedValue | OptAttrValue, obj: Entity | None = ...
+        self, val: TrackedValue | OptAttrValue, obj: Entity | None = None
     ) -> str: ...
 
 class LocalExceptions(localbase):
@@ -277,43 +277,47 @@ class SQLiteProvider(DBAPIProvider):
         self, connection: DbConnection, cache: SessionCache
     ) -> None: ...
     def commit(
-        self, connection: DbConnection, cache: SessionCache | None = ...
+        self, connection: DbConnection, cache: SessionCache | None = None
     ) -> None: ...
     def rollback(
-        self, connection: DbConnection, cache: SessionCache | None = ...
+        self, connection: DbConnection, cache: SessionCache | None = None
     ) -> None: ...
     def drop(
-        self, connection: DbConnection, cache: SessionCache | None = ...
+        self, connection: DbConnection, cache: SessionCache | None = None
     ) -> None: ...
     @wrap_dbapi_exceptions
     def release(
-        self, connection: DbConnection, cache: SessionCache | None = ...
+        self, connection: DbConnection, cache: SessionCache | None = None
     ) -> None: ...
     def get_pool(
-        self, is_shared_memory_db: bool, filename: str, create_db: bool = ..., **kwargs
+        self,
+        is_shared_memory_db: bool,
+        filename: str,
+        create_db: bool = False,
+        **kwargs,
     ) -> SQLitePool: ...
     def table_exists(
         self,
         connection: DbConnection,
         table_name: TableName,
-        case_sensitive: bool = ...,
+        case_sensitive: bool = True,
     ) -> str | None: ...
     def index_exists(
         self,
         connection: DbConnection,
         table_name: TableName,
         index_name: str,
-        case_sensitive: bool = ...,
+        case_sensitive: bool = True,
     ) -> str | None: ...
     def _exists(
         self,
         connection: DbConnection,
         table_name: str,
-        index_name: str | None = ...,
-        case_sensitive: bool = ...,
+        index_name: str | None = None,
+        case_sensitive: bool = True,
     ) -> str | None: ...
     def fk_exists(
-        self, connection, table_name, fk_name, case_sensitive: bool = ...
+        self, connection, table_name, fk_name, case_sensitive: bool = True
     ): ...
     def check_json1(self, connection: DbConnection) -> bool: ...
     pre_transaction_lock: Incomplete
@@ -343,7 +347,7 @@ def py_json_query(expr, path, with_wrapper): ...
 def py_json_value(expr, path): ...
 def py_json_contains(expr: str, path: str, key: str) -> bool: ...
 def py_json_nonzero(expr, path): ...
-def py_json_array_length(expr, path=...): ...
+def py_json_array_length(expr, path=None): ...
 def wrap_array_func(func: Callable[..., _T]) -> Callable[..., _T | None]: ...
 @wrap_array_func
 def py_array_index(array: list, index: int) -> float | None: ...

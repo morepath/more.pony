@@ -291,14 +291,14 @@ __all__ = [
 suppress_debug_change: bool
 
 def sql_debug(value: bool) -> None: ...
-def set_sql_debug(debug: bool = ..., show_values: bool | None = ...) -> None: ...
+def set_sql_debug(debug: bool = True, show_values: bool | None = None) -> None: ...
 
 orm_logger: Incomplete
 sql_logger: Incomplete
 orm_log_level = logging.INFO
 
 def log_orm(msg: str) -> None: ...
-def log_sql(sql: str, arguments: tuple | list | dict | None = ...) -> None: ...
+def log_sql(sql: str, arguments: tuple | list | dict | None = None) -> None: ...
 def format_arguments(arguments: tuple | list | dict) -> str: ...
 def args2str(args: tuple | list | dict) -> str: ...
 
@@ -323,7 +323,7 @@ class ObjectNotFound(OrmError):
     entity: EntityMeta
     pkval: _PkValue | None
 
-    def __init__(self, entity: EntityMeta, pkval: _PkValue | None = ...) -> None: ...
+    def __init__(self, entity: EntityMeta, pkval: _PkValue | None = None) -> None: ...
 
 class MultipleObjectsFoundError(OrmError): ...
 class TooManyObjectsFoundError(OrmError): ...
@@ -334,7 +334,7 @@ class ConnectionClosedError(TransactionError): ...
 class TransactionIntegrityError(TransactionError):
     original_exc: Exception | None
 
-    def __init__(self, msg: str, original_exc: Exception | None = ...) -> None: ...
+    def __init__(self, msg: str, original_exc: Exception | None = None) -> None: ...
 
 class CommitException(TransactionError):
     exceptions: Iterable[Exception]
@@ -390,7 +390,7 @@ class PrefetchContext:
     entities_to_prefetch: set[EntityMeta]
     relations_to_prefetch_cache: dict[EntityMeta, tuple[Attribute, ...]]
 
-    def __init__(self, database: Database | None = ...) -> None: ...
+    def __init__(self, database: Database | None = None) -> None: ...
     def copy(self) -> PrefetchContext: ...
     def __enter__(self) -> None: ...
     def __exit__(
@@ -451,16 +451,16 @@ class DBSessionContextManager:
 
     def __init__(
         self,
-        retry: int = ...,
-        immediate: bool = ...,
-        ddl: bool = ...,
-        serializable: bool = ...,
-        strict: bool = ...,
-        optimistic: bool = ...,
+        retry: int = 0,
+        immediate: bool = False,
+        ddl: bool = False,
+        serializable: bool = False,
+        strict: bool = False,
+        optimistic: bool = True,
         retry_exceptions: Iterable[type[Exception]] | Callable = ...,
         allowed_exceptions: Iterable[type[Exception]] | Callable = ...,
-        sql_debug: bool | None = ...,
-        show_values: bool | None = ...,
+        sql_debug: bool | None = None,
+        show_values: bool | None = None,
     ) -> None: ...
     @overload
     def __call__(self, /, **kwargs) -> Self: ...
@@ -470,9 +470,9 @@ class DBSessionContextManager:
     def _enter(self) -> None: ...
     def __exit__(
         self,
-        exc_type: type[BaseException] | None = ...,
-        exc: BaseException | None = ...,
-        tb: types.TracebackType | None = ...,
+        exc_type: type[BaseException] | None = None,
+        exc: BaseException | None = None,
+        tb: types.TracebackType | None = None,
     ) -> None: ...
     def _commit_or_rollback(
         self,
@@ -493,17 +493,17 @@ class DBSessionContextManager:
 db_session: DBSessionContextManager
 
 class SQLDebuggingContextManager:
-    def __init__(self, debug: bool = ..., show_values: bool | None = ...) -> None: ...
+    def __init__(self, debug: bool = True, show_values: bool | None = None) -> None: ...
     @overload
-    def __call__(self, debug: bool = ..., show_values: bool | None = ...) -> Self: ...
+    def __call__(self, debug: bool = True, show_values: bool | None = None) -> Self: ...
     @overload
     def __call__(self, func: Callable[_P, _T], /) -> Callable[_P, _T]: ...
     def __enter__(self) -> None: ...
     def __exit__(
         self,
-        exc_type: type[BaseException] | None = ...,
-        exc: BaseException | None = ...,
-        tb: types.TracebackType | None = ...,
+        exc_type: type[BaseException] | None = None,
+        exc: BaseException | None = None,
+        tb: types.TracebackType | None = None,
     ) -> None: ...
     def _wrap_function(self, func: Callable[_P, _T]) -> Callable[_P, _T]: ...
     def _wrap_generator_function(
@@ -515,7 +515,7 @@ class SQLDebuggingContextManager:
 sql_debugging: SQLDebuggingContextManager
 
 def throw_db_session_is_over(
-    action: str, obj: Entity, attr: Attribute | None = ...
+    action: str, obj: Entity, attr: Attribute | None = None
 ): ...
 def with_transaction(*args, **kwargs): ...
 @decorator
@@ -531,10 +531,10 @@ class OnConnectDecorator:
     def check_provider(provider: str | None) -> None: ...
     def __init__(self, database: Database, provider: str | None) -> None: ...
     @overload
-    def __call__(self, func: str, provider: None = ...) -> Self: ...
+    def __call__(self, func: str, provider: None = None) -> Self: ...
     @overload
     def __call__(
-        self, func: Callable | None = ..., provider: str | None = ...
+        self, func: Callable | None = None, provider: str | None = None
     ) -> Self: ...
 
 db_id_counter: Incomplete
@@ -590,8 +590,8 @@ class Database:
     def execute(
         self,
         sql: str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
     ) -> DbCursor: ...
     def _exec_raw_sql(
         self,
@@ -599,35 +599,35 @@ class Database:
         globals: dict[str, Any] | None,
         locals: Mapping[str, object] | None,
         frame_depth: int,
-        start_transaction: bool = ...,
+        start_transaction: bool = False,
     ) -> DbCursor: ...
     @cut_traceback
     def select(
         self,
         sql: str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
-        frame_depth: int = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
+        frame_depth: int = 0,
     ) -> list[tuple[OptAttrValue, ...]] | list[OptAttrValue]: ...
     @cut_traceback
     def get(
         self,
         sql: str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
     ) -> OptAttrValue | tuple[OptAttrValue, ...]: ...
     @cut_traceback
     def exists(
         self,
         sql: str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
     ) -> bool: ...
     @cut_traceback
     def insert(
         self,
         table_name: TableName | EntityMeta | type[Collection] | Set,
-        returning: str | None = ...,
+        returning: str | None = None,
         **kwargs,
     ) -> int | None: ...
     def _ast2sql(self, sql_ast: list) -> tuple[str, Callable]: ...
@@ -635,48 +635,51 @@ class Database:
     def _exec_sql(
         self,
         sql: str,
-        arguments: Any | None = ...,
+        arguments: Any | None = None,
         *,
-        returning_id: Literal[False] = ...,
-        start_transaction: bool = ...,
+        returning_id: Literal[False] = False,
+        start_transaction: bool = False,
     ) -> DbCursor: ...
     @overload
     def _exec_sql(
         self,
         sql: str,
-        arguments: Any | None = ...,
+        arguments: Any | None = None,
         *,
         returning_id: Literal[True],
-        start_transaction: bool = ...,
+        start_transaction: bool = False,
     ) -> int: ...
     @cut_traceback
     def generate_mapping(
         self,
-        filename: str | None = ...,
-        check_tables: bool = ...,
-        create_tables: bool = ...,
+        filename: str | None = None,
+        check_tables: bool = True,
+        create_tables: bool = False,
     ) -> None: ...
     @cut_traceback
     @db_session(ddl=True)
     def drop_table(
-        self, table_name: TableName, if_exists: bool = ..., with_all_data: bool = ...
+        self,
+        table_name: TableName,
+        if_exists: bool = False,
+        with_all_data: bool = False,
     ) -> None: ...
     def _get_table_name(
         self, table_name: TableName | EntityMeta | Set
     ) -> TableName: ...
     @cut_traceback
     @db_session(ddl=True)
-    def drop_all_tables(self, with_all_data: bool = ...) -> None: ...
+    def drop_all_tables(self, with_all_data: bool = False) -> None: ...
     def _drop_tables(
         self,
         table_names: Iterable[TableName],
         if_exists: bool,
         with_all_data: bool,
-        try_normalized: bool = ...,
+        try_normalized: bool = False,
     ) -> None: ...
     @cut_traceback
     @db_session(ddl=True)
-    def create_tables(self, check_tables: bool = ...) -> None: ...
+    def create_tables(self, check_tables: bool = False) -> None: ...
     @cut_traceback
     @db_session()
     def check_tables(self) -> None: ...
@@ -690,13 +693,13 @@ class Database:
         data: _Entity | QueryResult,
         include: Iterable[Attribute] = ...,
         exclude: Iterable[Attribute] = ...,
-        converter: Callable | None = ...,
-        with_schema: bool = ...,
-        schema_hash: str | None = ...,
+        converter: Callable | None = None,
+        with_schema: bool = True,
+        schema_hash: str | None = None,
     ) -> str: ...
     @cut_traceback
     @db_session
-    def from_json(self, changes, observer: Callable[..., Any] | None = ...): ...
+    def from_json(self, changes, observer: Callable[..., Any] | None = None): ...
 
 def basic_converter(x): ...
 @cut_traceback
@@ -733,15 +736,15 @@ def get_object_labels(obj): ...
 
 usergroup_functions: list[tuple[Any, Callable[..., Any]]]
 
-def user_groups_getter(cls=...): ...
+def user_groups_getter(cls=None): ...
 
 userrole_functions: list[tuple[Any, Any, Callable[..., Any]]]
 
-def user_roles_getter(user_cls=..., obj_cls=...): ...
+def user_roles_getter(user_cls=None, obj_cls=None): ...
 
 objlabel_functions: list[tuple[Any, Callable[..., Any]]]
 
-def obj_labels_getter(cls=...): ...
+def obj_labels_getter(cls=None): ...
 
 class DbLocal(localbase):
     stats: dict[str | None, QueryStat]
@@ -757,7 +760,7 @@ class QueryStat:
     sql: str | None
     sum_time: float | _typeshed.MaybeNone
 
-    def __init__(self, sql: str | None, duration: float | None = ...) -> None: ...
+    def __init__(self, sql: str | None, duration: float | None = None) -> None: ...
     def copy(self): ...
     def query_executed(self, duration: float) -> None: ...
     def merge(self, stat2: QueryStat) -> None: ...
@@ -807,7 +810,7 @@ class SessionCache:
     def commit(self) -> None: ...
     def rollback(self) -> None: ...
     def release(self) -> None: ...
-    def close(self, rollback: bool = ...) -> None: ...
+    def close(self, rollback: bool = True) -> None: ...
     @contextmanager
     def flush_disabled(self) -> Iterator[None]: ...
     def flush(self) -> None: ...
@@ -936,9 +939,9 @@ class Attribute(Generic[_OAET_co]):
     def validate(
         self,
         val: Any,
-        obj: Entity | None = ...,
-        entity: EntityMeta | None = ...,
-        from_db: bool = ...,
+        obj: Entity | None = None,
+        entity: EntityMeta | None = None,
+        from_db: bool = False,
     ) -> OptAttrValue | Entity | Any: ...
     def parse_value(
         self,
@@ -951,18 +954,18 @@ class Attribute(Generic[_OAET_co]):
     ) -> OptAttrValue | Entity: ...
     def load(self, obj: Entity) -> Any: ...
     @overload
-    def __get__(self, obj: EntityMeta | None, cls: Any | None = ...) -> Self: ...
+    def __get__(self, obj: EntityMeta | None, cls: Any | None = None) -> Self: ...
     @overload
-    def __get__(self, obj: Entity, cls: Any | None = ...) -> _OAET_co: ...
+    def __get__(self, obj: Entity, cls: Any | None = None) -> _OAET_co: ...
     @overload
     def __get__(
-        self, obj: SetInstance[_ET_co], cls: Any | None = ...
+        self, obj: SetInstance[_ET_co], cls: Any | None = None
     ) -> Set[_ET_co]: ...
     @overload
     def __get__(self, obj: Attribute | TrackedValue, cls: Any | None) -> Attribute: ...
     @overload
     def __get__(
-        self, obj: DescWrapper[_OAT_co] | Converter[_OAT_co], cls: Any | None = ...
+        self, obj: DescWrapper[_OAT_co] | Converter[_OAT_co], cls: Any | None = None
     ) -> Attribute[_OAT_co]: ...
     def get(self, obj: Entity) -> _OAET_co: ...
     @overload
@@ -975,34 +978,34 @@ class Attribute(Generic[_OAET_co]):
         | TrackedValue
         | Table
         | Iterable[OptAttrValue | Entity],
-        undo_funcs: list[Callable] | None = ...,
+        undo_funcs: list[Callable] | None = None,
     ) -> None: ...
     @overload
     def __set__(
         self,
         obj: SetInstance[_ET_co],
         new_val: Set[_ET_co],
-        undo_funcs: list[Callable] | None = ...,
+        undo_funcs: list[Callable] | None = None,
     ) -> None: ...
     @overload
     def __set__(
         self,
         obj: Attribute | TrackedValue,
         new_val: Attribute,
-        undo_funcs: list[Callable] | None = ...,
+        undo_funcs: list[Callable] | None = None,
     ) -> None: ...
     @overload
     def __set__(
         self,
         obj: DescWrapper[_OAT_co] | Converter[_OAT_co],
         new_val: Attribute[_OAT_co],
-        undo_funcs: list[Callable] | None = ...,
+        undo_funcs: list[Callable] | None = None,
     ) -> None: ...
     def db_set(
         self,
         obj: Entity,
         new_dbval: OptAttrValue | Entity | NotLoadedValueType,
-        is_reverse_call: bool = ...,
+        is_reverse_call: bool = False,
     ) -> None: ...
     def update_reverse(
         self,
@@ -1031,45 +1034,45 @@ class Attribute(Generic[_OAET_co]):
 
 class Optional(Attribute[_OAET_co]):
     @overload
-    def __get__(self, obj: EntityMeta | None, cls: Any | None = ...) -> Self: ...
+    def __get__(self, obj: EntityMeta | None, cls: Any | None = None) -> Self: ...
     @overload
-    def __get__(self, obj: Entity, cls: Any | None = ...) -> _OAET_co: ...
+    def __get__(self, obj: Entity, cls: Any | None = None) -> _OAET_co: ...
     @overload
     def __get__(
-        self, obj: SetInstance[_ET_co], cls: Any | None = ...
+        self, obj: SetInstance[_ET_co], cls: Any | None = None
     ) -> Set[_ET_co]: ...
     @overload
     def __get__(
-        self, obj: Attribute | TrackedValue, cls: Any | None = ...
+        self, obj: Attribute | TrackedValue, cls: Any | None = None
     ) -> Attribute: ...
     @overload
     def __get__(
-        self, obj: DescWrapper[_OAT_co] | Converter[_OAT_co], cls: Any | None = ...
+        self, obj: DescWrapper[_OAT_co] | Converter[_OAT_co], cls: Any | None = None
     ) -> Attribute[_OAT_co]: ...
 
 class Required(Attribute[_AET_co]):
     @overload
-    def __get__(self, obj: EntityMeta | None, cls: Any | None = ...) -> Self: ...
+    def __get__(self, obj: EntityMeta | None, cls: Any | None = None) -> Self: ...
     @overload
-    def __get__(self, obj: Entity, cls: Any | None = ...) -> _AET_co: ...
+    def __get__(self, obj: Entity, cls: Any | None = None) -> _AET_co: ...
     @overload
     def __get__(
-        self, obj: SetInstance[_ET_co], cls: Any | None = ...
+        self, obj: SetInstance[_ET_co], cls: Any | None = None
     ) -> Set[_ET_co]: ...
     @overload
     def __get__(
-        self, obj: Attribute | TrackedValue, cls: Any | None = ...
+        self, obj: Attribute | TrackedValue, cls: Any | None = None
     ) -> Attribute: ...
     @overload
     def __get__(
-        self, obj: DescWrapper[_OAT_co] | Converter[_OAT_co], cls: Any | None = ...
+        self, obj: DescWrapper[_OAT_co] | Converter[_OAT_co], cls: Any | None = None
     ) -> Attribute[_OAT_co]: ...
     def validate(
         self,
         val: Any,
-        obj: Entity | None = ...,
-        entity: EntityMeta | None = ...,
-        from_db: bool = ...,
+        obj: Entity | None = None,
+        entity: EntityMeta | None = None,
+        from_db: bool = False,
     ) -> AttrValue | Entity: ...
 
 class Discriminator(Required[_AT_co]):
@@ -1083,29 +1086,29 @@ class Discriminator(Required[_AT_co]):
     def validate(
         self,
         val: Any,
-        obj: Entity | None = ...,
-        entity: EntityMeta | None = ...,
-        from_db: bool = ...,
+        obj: Entity | None = None,
+        entity: EntityMeta | None = None,
+        from_db: bool = False,
     ) -> AttrValue: ...
     def load(self, obj): ...
     @overload
-    def __get__(self, obj: EntityMeta | None, cls: Any | None = ...) -> Self: ...
+    def __get__(self, obj: EntityMeta | None, cls: Any | None = None) -> Self: ...
     @overload
-    def __get__(self, obj: Entity, cls: Any | None = ...) -> _AT_co: ...
+    def __get__(self, obj: Entity, cls: Any | None = None) -> _AT_co: ...
     @overload
     def __get__(
-        self, obj: SetInstance[_ET_co], cls: Any | None = ...
+        self, obj: SetInstance[_ET_co], cls: Any | None = None
     ) -> Set[_ET_co]: ...
     @overload
     def __get__(
-        self, obj: Attribute | TrackedValue, cls: Any | None = ...
+        self, obj: Attribute | TrackedValue, cls: Any | None = None
     ) -> Attribute: ...
     @overload
     def __get__(
-        self, obj: DescWrapper[_OAT_co] | Converter[_OAT_co], cls: Any | None = ...
+        self, obj: DescWrapper[_OAT_co] | Converter[_OAT_co], cls: Any | None = None
     ) -> Attribute[_OAT_co]: ...
-    def __set__(self, obj, new_val, undo_funcs=...): ...
-    def db_set(self, obj, new_dbval, is_reverse_call=...): ...
+    def __set__(self, obj, new_val, undo_funcs=None): ...
+    def db_set(self, obj, new_dbval, is_reverse_call=False): ...
     def update_reverse(self, obj, old_val, new_val, undo_funcs): ...
 
 class Index:
@@ -1118,7 +1121,7 @@ class Index:
     def _init_(self, entity: EntityMeta) -> None: ...
 
 def _define_index(
-    func_name: str, attrs: tuple[Attribute, ...], is_unique: bool = ...
+    func_name: str, attrs: tuple[Attribute, ...], is_unique: bool = False
 ) -> None: ...
 def composite_index(*attrs) -> None: ...
 def composite_key(*attrs) -> None: ...
@@ -1168,12 +1171,12 @@ class Collection(Attribute[_ET_co]):
         **kwargs,
     ) -> None: ...
     def _init_(self, entity: EntityMeta, name: str) -> None: ...
-    def load(self, obj, items=...) -> Any: ...
-    def __get__(self, obj: Any, cls: Any | None = ...) -> Any: ...
-    def __set__(self, obj, val, undo_funcs=...): ...
+    def load(self, obj, items=None) -> Any: ...
+    def __get__(self, obj: Any, cls: Any | None = None) -> Any: ...
+    def __set__(self, obj, val, undo_funcs=None): ...
     def __delete__(self, obj) -> None: ...
-    def prepare(self, obj, val, fromdb=...): ...
-    def set(self, obj, val, fromdb=...): ...
+    def prepare(self, obj, val, fromdb=False): ...
+    def set(self, obj, val, fromdb=False): ...
 
 class SetData(set):
     absent: set[Entity] | None
@@ -1190,30 +1193,30 @@ def construct_batchload_criteria_list(
     converters: Sequence[Converter],
     batch_size: int,
     row_value_syntax: bool,
-    start: int = ...,
-    from_seeds: bool = ...,
+    start: int = 0,
+    from_seeds: bool = True,
 ) -> list[list]: ...
 
 class Set(Collection[_ET_co]):
     def validate(
         self,
         val: Entity | Iterable[Entity] | DefaultValueType,
-        obj: Entity | None = ...,
-        entity: EntityMeta | None = ...,
-        from_db: bool = ...,
+        obj: Entity | None = None,
+        entity: EntityMeta | None = None,
+        from_db: bool = False,
     ) -> set[Entity]: ...
     def prefetch_load_all(self, objects: Iterable[Entity]) -> set[Entity]: ...
-    def load(self, obj: Entity, items: Iterable[Entity] | None = ...) -> SetData: ...
+    def load(self, obj: Entity, items: Iterable[Entity] | None = None) -> SetData: ...
     def construct_sql_m2m(
-        self, batch_size: int = ..., items_count: int = ...
+        self, batch_size: int = 1, items_count: int = 0
     ) -> tuple[str, Callable]: ...
     def copy(self, obj: Entity) -> set[_ET_co]: ...
     @overload
-    def __get__(self, obj: EntityMeta | None, cls: Any | None = ...) -> Self: ...
+    def __get__(self, obj: EntityMeta | None, cls: Any | None = None) -> Self: ...
     @overload
-    def __get__(self, obj: Entity, cls: Any | None = ...) -> SetInstance[_ET_co]: ...
+    def __get__(self, obj: Entity, cls: Any | None = None) -> SetInstance[_ET_co]: ...
     @cut_traceback
-    def __set__(self, obj, new_items, undo_funcs=...): ...
+    def __set__(self, obj, new_items, undo_funcs=None): ...
     def __delete__(self, obj) -> None: ...
     def reverse_add(
         self, objects: Iterable[Entity], item: Entity, undo_funcs: list[Callable]
@@ -1223,12 +1226,12 @@ class Set(Collection[_ET_co]):
         self, objects: Iterable[Entity], item: Entity, undo_funcs: list[Callable]
     ) -> None: ...
     def db_reverse_remove(self, objects, item): ...
-    def get_m2m_columns(self, is_reverse: bool = ...) -> list[str]: ...
+    def get_m2m_columns(self, is_reverse: bool = False) -> list[str]: ...
     def remove_m2m(self, removed: set[tuple[Entity, Entity]]) -> None: ...
     def add_m2m(self, added: set[tuple[Entity, Entity]]) -> None: ...
     @cut_traceback
     @db_session(ddl=True)
-    def drop_table(self, with_all_data: bool = ...) -> None: ...
+    def drop_table(self, with_all_data: bool = False) -> None: ...
 
 def unpickle_setwrapper(obj, attrname, items): ...
 
@@ -1299,9 +1302,9 @@ class SetInstance(Generic[_ET_co]):
     filter = select
 
     def limit(
-        self, limit: int | None = ..., offset: int | None = ...
+        self, limit: int | None = None, offset: int | None = None
     ) -> QueryResult: ...
-    def page(self, pagenum: int, pagesize: int = ...) -> QueryResult: ...
+    def page(self, pagenum: int, pagesize: int = 10) -> QueryResult: ...
     def order_by(self, *args) -> Query: ...
     def sort_by(self, *args) -> Query: ...
     def random(self, limit: int) -> QueryResult: ...
@@ -1455,15 +1458,15 @@ class EntityMeta(type):
     def get_by_sql(
         cls: type[_ET],
         sql: str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
     ) -> _ET | None: ...
     @overload
     def get_by_sql(
         cls,
         sql: str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
     ) -> Entity | None: ...
     @cut_traceback
     def select(cls, *args, **kwargs) -> Query: ...
@@ -1471,15 +1474,15 @@ class EntityMeta(type):
     def select_by_sql(
         cls: type[_ET],
         sql: str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
     ) -> list[_ET]: ...
     @overload
     def select_by_sql(
         cls,
         sql: str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
     ) -> list[Entity]: ...
     @overload
     def select_random(cls: type[_ET], limit: int) -> list[_ET] | QueryResult: ...
@@ -1488,20 +1491,20 @@ class EntityMeta(type):
     def _find_one_(
         cls,
         kwargs: dict[str, Any],
-        for_update: bool = ...,
-        nowait: bool = ...,
-        skip_locked: bool = ...,
+        for_update: bool = False,
+        nowait: bool = False,
+        skip_locked: bool = False,
     ) -> Entity: ...
     def _find_in_cache_(
-        cls, pkval: _KeyValue, avdict: _AvDict, for_update: bool = ...
+        cls, pkval: _KeyValue, avdict: _AvDict, for_update: bool = False
     ) -> tuple[Entity | None, bool]: ...
     def _find_in_db_(
         cls,
         avdict: _AvDict,
-        unique: bool = ...,
-        for_update: bool = ...,
-        nowait: bool = ...,
-        skip_locked: bool = ...,
+        unique: bool = False,
+        for_update: bool = False,
+        nowait: bool = False,
+        skip_locked: bool = False,
     ) -> Entity | None: ...
     def _find_by_sql_(
         cls,
@@ -1513,32 +1516,32 @@ class EntityMeta(type):
     ) -> list[Entity]: ...
     def _construct_select_clause_(
         cls,
-        alias: str | None = ...,
-        distinct: bool = ...,
+        alias: str | None = None,
+        distinct: bool = False,
         query_attrs: dict[Attribute, bool] | tuple[()] = ...,
-        all_attributes: bool = ...,
+        all_attributes: bool = False,
     ) -> tuple[SqlAst, AttrOffsets]: ...
     def _construct_discriminator_criteria_(
-        cls, alias: str | None = ...
+        cls, alias: str | None = None
     ) -> list[Any] | None: ...
     def _construct_batchload_sql_(
-        cls, batch_size: int, attr: Attribute | None = ..., from_seeds: bool = ...
+        cls, batch_size: int, attr: Attribute | None = None, from_seeds: bool = True
     ) -> _CachedSql: ...
     def _construct_sql_(
         cls,
         query_attrs: dict[Attribute, bool],
-        order_by_pk: bool = ...,
-        limit: int | None = ...,
-        for_update: bool = ...,
-        nowait: bool = ...,
-        skip_locked: bool = ...,
+        order_by_pk: bool = False,
+        limit: int | None = None,
+        for_update: bool = False,
+        nowait: bool = False,
+        skip_locked: bool = False,
     ) -> _CachedSql: ...
     def _fetch_objects(
         cls,
         cursor: DbCursor,
         attr_offsets: AttrOffsets | None,
-        max_fetch_count: int | None = ...,
-        for_update: bool = ...,
+        max_fetch_count: int | None = None,
+        for_update: bool = False,
         used_attrs: set[Attribute] | tuple[()] = ...,
     ) -> list[Entity]: ...
     def _set_rbits(cls, objects: Iterable[Entity], attrs: set[Attribute]) -> None: ...
@@ -1557,16 +1560,16 @@ class EntityMeta(type):
         cls,
         pkval: _PkValue | None,
         status: str,
-        for_update: bool = ...,
-        undo_funcs: list[Callable] | None = ...,
-        obj_to_init: Entity | None = ...,
+        for_update: bool = False,
+        undo_funcs: list[Callable] | None = None,
+        obj_to_init: Entity | None = None,
     ) -> Entity: ...
     def _get_by_raw_pkval_(
         cls,
         raw_pkval: Sequence[OptAttrValue],
-        for_update: bool = ...,
-        from_db: bool = ...,
-        seed: bool = ...,
+        for_update: bool = False,
+        from_db: bool = True,
+        seed: bool = True,
     ) -> Entity: ...
     def _get_propagation_mixin_(cls) -> type: ...
     def _get_multiset_subclass_(cls) -> type[Multiset]: ...
@@ -1575,13 +1578,13 @@ class EntityMeta(type):
     def describe(cls) -> str: ...
     @cut_traceback
     @db_session(ddl=True)
-    def drop_table(cls, with_all_data: bool = ...) -> None: ...
+    def drop_table(cls, with_all_data: bool = False) -> None: ...
     def _get_attrs_(
         cls,
-        only: Iterable[str] | str | None = ...,
-        exclude: Iterable[str] | str | None = ...,
-        with_collections: bool = ...,
-        with_lazy: bool = ...,
+        only: Iterable[str] | str | None = None,
+        exclude: Iterable[str] | str | None = None,
+        with_collections: bool = False,
+        with_lazy: bool = False,
     ) -> tuple[Attribute, ...]: ...
     _default_iter_name_: Incomplete
 
@@ -1590,9 +1593,9 @@ def populate_criteria_list(
     columns: Iterable[str],
     converters: Iterable[Converter],
     operations: Iterable[str],
-    params_count: int = ...,
-    table_alias: str | None = ...,
-    optimistic: bool = ...,
+    params_count: int = 0,
+    table_alias: str | None = None,
+    optimistic: bool = False,
 ) -> int: ...
 
 statuses: Incomplete
@@ -1654,8 +1657,8 @@ class Entity(metaclass=EntityMeta):
     @cut_traceback
     def load(self, *attrs) -> None: ...
     def _attr_changed_(self, attr: Attribute) -> None: ...
-    def _db_set_(self, avdict: _AvDict, unpickling: bool = ...) -> None: ...
-    def _delete_(self, undo_funcs: list[Callable] | None = ...) -> None: ...
+    def _db_set_(self, avdict: _AvDict, unpickling: bool = False) -> None: ...
+    def _delete_(self, undo_funcs: list[Callable] | None = None) -> None: ...
     @cut_traceback
     def delete(self) -> None: ...
     @cut_traceback
@@ -1665,7 +1668,7 @@ class Entity(metaclass=EntityMeta):
     ) -> tuple[_AvDict, dict[Collection, object]]: ...
     @classmethod
     def _attrs_with_bit_(
-        cls, attrs: Sequence[Attribute], mask: int = ...
+        cls, attrs: Sequence[Attribute], mask: int = -1
     ) -> Iterator[Attribute]: ...
     def _construct_optimistic_criteria_(
         self,
@@ -1680,7 +1683,7 @@ class Entity(metaclass=EntityMeta):
     def _save_updated_(self) -> None: ...
     def _save_deleted_(self) -> None: ...
     def find_updated_attributes(self) -> str: ...
-    def _save_(self, dependent_objects: Iterable[Self] | None = ...) -> None: ...
+    def _save_(self, dependent_objects: Iterable[Self] | None = None) -> None: ...
     def flush(self) -> None: ...
     def _before_save_(self) -> None: ...
     def before_insert(self) -> None: ...
@@ -1693,19 +1696,19 @@ class Entity(metaclass=EntityMeta):
     @cut_traceback
     def to_dict(
         self,
-        only: Iterable[str] | str | None = ...,
-        exclude: Iterable[str] | str | None = ...,
-        with_collections: bool = ...,
-        with_lazy: bool = ...,
-        related_objects: bool = ...,
+        only: Iterable[str] | str | None = None,
+        exclude: Iterable[str] | str | None = None,
+        with_collections: bool = False,
+        with_lazy: bool = False,
+        related_objects: bool = False,
     ) -> dict[str, object]: ...
     def to_json(
         self,
         include: Iterable[Attribute] = ...,
         exclude: Iterable[Attribute] = ...,
-        converter: Callable | None = ...,
-        with_schema: bool = ...,
-        schema_hash: str | None = ...,
+        converter: Callable | None = None,
+        with_schema: bool = True,
+        schema_hash: str | None = None,
     ) -> str: ...
 
 def string2ast(s: str) -> ast.expr: ...
@@ -1715,7 +1718,7 @@ def get_globals_and_locals(
     /,
     kwargs: dict[str, object] | None,
     frame_depth: int | None,
-    from_generator: Literal[False] = ...,
+    from_generator: Literal[False] = False,
 ) -> tuple[str | types.FunctionType, dict[str, Any], Mapping[str, object]]: ...
 @overload
 def get_globals_and_locals(
@@ -1726,7 +1729,7 @@ def get_globals_and_locals(
     from_generator: Literal[True],
 ) -> tuple[str | types.GeneratorType, dict[str, Any], Mapping[str, object]]: ...
 def make_query(
-    args: _QueryArgs[str | Iterator], frame_depth: int | None, left_join: bool = ...
+    args: _QueryArgs[str | Iterator], frame_depth: int | None, left_join: bool = False
 ) -> Query: ...
 @overload
 def select(query: str | Iterator, /) -> Query: ...
@@ -1734,7 +1737,7 @@ def select(query: str | Iterator, /) -> Query: ...
 def select(
     query: str | Iterator,
     globals: dict[str, Any],
-    locals: Mapping[str, object] | None = ...,
+    locals: Mapping[str, object] | None = None,
     /,
 ) -> Query: ...
 @overload
@@ -1743,7 +1746,7 @@ def left_join(query: str | Iterator, /) -> Query: ...
 def left_join(
     query: str | Iterator,
     globals: dict[str, Any],
-    locals: Mapping[str, object] | None = ...,
+    locals: Mapping[str, object] | None = None,
     /,
 ) -> Query: ...
 @overload
@@ -1752,7 +1755,7 @@ def get(query: str | Iterator, /) -> Any: ...
 def get(
     query: str | Iterator,
     globals: dict[str, Any],
-    locals: Mapping[str, object] | None = ...,
+    locals: Mapping[str, object] | None = None,
     /,
 ) -> Any: ...
 @overload
@@ -1761,7 +1764,7 @@ def exists(query: str | Iterator, /) -> bool: ...
 def exists(
     query: str | Iterator,
     globals: dict[str, Any],
-    locals: Mapping[str, object] | None = ...,
+    locals: Mapping[str, object] | None = None,
     /,
 ) -> bool: ...
 @overload
@@ -1770,7 +1773,7 @@ def delete(query: str | Iterator, /) -> int: ...
 def delete(
     query: str | Iterator,
     globals: dict[str, Any],
-    locals: Mapping[str, object] | None = ...,
+    locals: Mapping[str, object] | None = None,
     /,
 ) -> int: ...
 def make_aggrfunc(std_func: Callable) -> Callable: ...
@@ -1796,7 +1799,7 @@ def extract_vars(
     extractors: dict[str, Callable],
     globals: dict[str, Any],
     locals: Mapping[str, object],
-    cells: dict[str, types.CellType] | None = ...,
+    cells: dict[str, types.CellType] | None = None,
 ) -> tuple[QueryVars, VarTypes]: ...
 def unpickle_query(query_result: QueryResult) -> QueryResult: ...
 
@@ -1822,8 +1825,8 @@ class Query:
         tree: ast.GeneratorExp,
         globals: dict[str, Any],
         locals: Mapping[str, object],
-        cells: dict[str, types.CellType] | None = ...,
-        left_join: bool = ...,
+        cells: dict[str, types.CellType] | None = None,
+        left_join: bool = False,
     ) -> None: ...
     def _get_query(self) -> Self: ...
     def _get_type_(self) -> QueryType: ...
@@ -1835,16 +1838,16 @@ class Query:
     ) -> tuple[SQLTranslator | None, QueryVars]: ...
     def _construct_sql_and_arguments(
         self,
-        limit: int | None = ...,
-        offset: int | None = ...,
-        range: None = ...,
-        aggr_func_name: str | None = ...,
-        aggr_func_distinct: bool | None = ...,
-        sep: str | None = ...,
+        limit: int | None = None,
+        offset: int | None = None,
+        range: None = None,
+        aggr_func_name: str | None = None,
+        aggr_func_distinct: bool | None = None,
+        sep: str | None = None,
     ) -> tuple[str, AdapterResult, AttrOffsets | None, QueryKey | None]: ...
     def get_sql(self) -> str: ...
     def _actual_fetch(
-        self, limit: int | None = ..., offset: int | None = ...
+        self, limit: int | None = None, offset: int | None = None
     ) -> list[Any]: ...
     @cut_traceback
     def prefetch(self, *args: EntityMeta | Attribute) -> Query: ...
@@ -1852,7 +1855,9 @@ class Query:
         self, query_result: Iterable[Entity | tuple[str, Entity]]
     ) -> None: ...
     @cut_traceback
-    def show(self, width: int | None = ..., stream: StringIO | None = ...) -> None: ...
+    def show(
+        self, width: int | None = None, stream: StringIO | None = None
+    ) -> None: ...
     @cut_traceback
     def get(self) -> Any: ...
     @cut_traceback
@@ -1864,7 +1869,7 @@ class Query:
     @cut_traceback
     def exists(self) -> bool: ...
     @cut_traceback
-    def delete(self, bulk: bool | None = ...) -> int: ...
+    def delete(self, bulk: bool | None = None) -> int: ...
     @cut_traceback
     def __len__(self) -> int: ...
     @cut_traceback
@@ -1877,8 +1882,8 @@ class Query:
     def order_by(
         self,
         func: Callable | str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
         /,
     ) -> Query: ...
     @overload
@@ -1891,8 +1896,8 @@ class Query:
     def sort_by(
         self,
         func: Callable | str,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
         /,
     ) -> Query: ...
     @overload
@@ -1903,16 +1908,16 @@ class Query:
         func: str | Callable,
         globals: dict[str, Any],
         locals: Mapping[str, object],
-        order_by: bool = ...,
-        original_names: bool = ...,
+        order_by: bool = False,
+        original_names: bool = False,
     ) -> Query: ...
     def _reapply_filters(self, translator: SQLTranslator) -> SQLTranslator: ...
     @overload
     def filter(
         self,
         func: Callable | str | RawSQL,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
         /,
     ) -> Self: ...
     @overload
@@ -1921,57 +1926,57 @@ class Query:
     def where(
         self,
         func: Callable | str | RawSQL,
-        globals: dict[str, Any] | None = ...,
-        locals: Mapping[str, object] | None = ...,
+        globals: dict[str, Any] | None = None,
+        locals: Mapping[str, object] | None = None,
         /,
     ) -> Self: ...
     @overload
     def where(self, **kwargs) -> Self: ...
     def _apply_kwargs(
-        self, kwargs: dict[str, object], original_names: bool = ...
+        self, kwargs: dict[str, object], original_names: bool = False
     ) -> Query: ...
     @cut_traceback
     def __getitem__(self, key: slice) -> QueryResult: ...
     def _fetch(
-        self, limit: int | None = ..., offset: int | None = ..., lazy: bool = ...
+        self, limit: int | None = None, offset: int | None = None, lazy: bool = False
     ) -> QueryResult: ...
     @cut_traceback
     def fetch(
-        self, limit: int | None = ..., offset: int | None = ...
+        self, limit: int | None = None, offset: int | None = None
     ) -> QueryResult: ...
     @cut_traceback
     def limit(
-        self, limit: int | None = ..., offset: int | None = ...
+        self, limit: int | None = None, offset: int | None = None
     ) -> QueryResult: ...
     @cut_traceback
-    def page(self, pagenum: int, pagesize: int = ...) -> QueryResult: ...
+    def page(self, pagenum: int, pagesize: int = 10) -> QueryResult: ...
     def _aggregate(
-        self, aggr_func_name: str, distinct: bool | None = ..., sep: str | None = ...
+        self, aggr_func_name: str, distinct: bool | None = None, sep: str | None = None
     ) -> Any: ...
     @cut_traceback
-    def sum(self, distinct: bool | None = ...) -> int: ...
+    def sum(self, distinct: bool | None = None) -> int: ...
     @cut_traceback
-    def avg(self, distinct: bool | None = ...) -> float: ...
+    def avg(self, distinct: bool | None = None) -> float: ...
     @cut_traceback
     def group_concat(
-        self, sep: str | None = ..., distinct: bool | None = ...
+        self, sep: str | None = None, distinct: bool | None = None
     ) -> str: ...
     @cut_traceback
     def min(self) -> int: ...
     @cut_traceback
     def max(self) -> int: ...
     @cut_traceback
-    def count(self, distinct: bool | None = ...) -> int: ...
+    def count(self, distinct: bool | None = None) -> int: ...
     @cut_traceback
-    def for_update(self, nowait: bool = ..., skip_locked: bool = ...) -> Query: ...
+    def for_update(self, nowait: bool = False, skip_locked: bool = False) -> Query: ...
     def random(self, limit: int) -> QueryResult: ...
     def to_json(
         self,
         include: Iterable[Attribute] = ...,
         exclude: Iterable[Attribute] = ...,
-        converter: Callable | None = ...,
-        with_schema: bool = ...,
-        schema_hash: str | None = ...,
+        converter: Callable | None = None,
+        with_schema: bool = True,
+        schema_hash: str | None = None,
     ) -> str: ...
 
 class QueryResultIterator:
@@ -1988,7 +1993,7 @@ class QueryResultIterator:
     def __length_hint__(self) -> int: ...
 
 def make_query_result_method_error_stub(
-    name: str, title: str | None = ...
+    name: str, title: str | None = None
 ) -> Callable: ...
 
 class QueryResult:
@@ -2042,15 +2047,15 @@ class QueryResult:
     def shuffle(self) -> None: ...
     @cut_traceback
     def show(
-        self, width: int | None = ..., stream: StringIO | TextIO | None = ...
+        self, width: int | None = None, stream: StringIO | TextIO | None = None
     ) -> None: ...
     def to_json(
         self,
         include: Iterable[Attribute] = ...,
         exclude: Iterable[Attribute] = ...,
-        converter: Callable | None = ...,
-        with_schema: bool = ...,
-        schema_hash: str | None = ...,
+        converter: Callable | None = None,
+        with_schema: bool = True,
+        schema_hash: str | None = None,
     ) -> str: ...
     def __add__(self, other: Iterable) -> list[Entity]: ...
     def __radd__(self, other: Iterable) -> list[Entity]: ...

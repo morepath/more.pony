@@ -24,11 +24,11 @@ class DBSchema:
     index_class: ClassVar[type[DBIndex]]
     fk_class: ClassVar[type[ForeignKey]]
 
-    def __init__(self, provider: DBAPIProvider, uppercase: bool = ...) -> None: ...
+    def __init__(self, provider: DBAPIProvider, uppercase: bool = True) -> None: ...
     def column_list(self, columns: Sequence[Column]) -> str: ...
     def case(self, s: str) -> str: ...
     def add_table(
-        self, table_name: TableName, entity: EntityMeta | None = ...
+        self, table_name: TableName, entity: EntityMeta | None = None
     ) -> Table: ...
     def order_tables_to_create(self) -> list[Table | Any]: ...
     def generate_create_script(self) -> str: ...
@@ -47,7 +47,7 @@ class Table(DBObject):
     pk_index: DBIndex | None
 
     def __init__(
-        self, name: TableName, schema: DBSchema, entity: EntityMeta | None = ...
+        self, name: TableName, schema: DBSchema, entity: EntityMeta | None = None
     ) -> None: ...
     def __repr__(self): ...
     def add_entity(self, entity: EntityMeta) -> None: ...
@@ -55,28 +55,28 @@ class Table(DBObject):
         self,
         provider: DBAPIProvider,
         connection: DbConnection,
-        case_sensitive: bool = ...,
+        case_sensitive: bool = True,
     ) -> str | None: ...
     def get_create_command(self) -> str: ...
     def format_option(self, name, value): ...
     def get_objects_to_create(
-        self, created_tables: set[Self] | None = ...
+        self, created_tables: set[Self] | None = None
     ) -> Sequence[Table | DBIndex | ForeignKey]: ...
     def add_column(
         self,
         column_name: str,
         sql_type: str,
         converter: Converter,
-        is_not_null: bool | None = ...,
-        sql_default: str | bool | None = ...,
+        is_not_null: bool | None = None,
+        sql_default: str | bool | None = None,
     ) -> Column: ...
     def add_index(
         self,
         index_name: str | bool | None,
         columns: tuple[Column, ...],
-        is_pk: bool | Literal["auto"] = ...,
-        is_unique: bool | None = ...,
-        m2m: bool = ...,
+        is_pk: bool | Literal["auto"] = False,
+        is_unique: bool | None = None,
+        m2m: bool = False,
     ) -> DBIndex: ...
     def add_foreign_key(
         self,
@@ -84,9 +84,9 @@ class Table(DBObject):
         child_columns: tuple[Column, ...],
         parent_table: Self,
         parent_columns: tuple[Column, ...],
-        index_name: str | bool | None = ...,
-        on_delete: str | bool | None = ...,
-        interleave: bool | None = ...,
+        index_name: str | bool | None = None,
+        on_delete: str | bool | None = False,
+        interleave: bool | None = False,
     ) -> ForeignKey: ...
     column_list: list[Column]
     column_dict: dict[str, Column]
@@ -118,8 +118,8 @@ class Column:
         table: Table,
         sql_type: str,
         converter: Converter,
-        is_not_null: bool | None = ...,
-        sql_default: str | bool | None = ...,
+        is_not_null: bool | None = None,
+        sql_default: str | bool | None = None,
     ) -> None: ...
     def __repr__(self): ...
     def get_sql(self) -> str: ...
@@ -137,14 +137,14 @@ class DBIndex(Constraint):
         name: str | None,
         table: Table,
         columns: tuple[Column, ...],
-        is_pk: bool | Literal["auto"] = ...,
-        is_unique: bool | None = ...,
+        is_pk: bool | Literal["auto"] = False,
+        is_unique: bool | None = None,
     ) -> None: ...
     def exists(
         self,
         provider: DBAPIProvider,
         connection: DbConnection,
-        case_sensitive: bool = ...,
+        case_sensitive: bool = True,
     ) -> str | None: ...
     def get_sql(self) -> str: ...
     def get_create_command(self) -> str: ...
@@ -166,9 +166,9 @@ class ForeignKey(Constraint):
         parent_columns: tuple[Column, ...],
         index_name: str | bool | None,
         on_delete: str | bool | None,
-        interleave: bool | None = ...,
+        interleave: bool | None = False,
     ) -> None: ...
-    def exists(self, provider, connection, case_sensitive=...): ...
+    def exists(self, provider, connection, case_sensitive=True): ...
     def get_sql(self) -> str: ...
     def get_create_command(self) -> str: ...
     def _get_create_sql(self, inside_table: bool) -> str: ...
